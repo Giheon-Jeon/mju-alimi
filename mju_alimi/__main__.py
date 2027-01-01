@@ -7,7 +7,7 @@ import traceback
 
 import requests
 
-from mju_alimi import rss, store, webhook
+from mju_alimi import monitor, rss, store, webhook
 from mju_alimi.feeds import FEEDS, Feed
 
 
@@ -47,11 +47,25 @@ def run(webhook_urls: dict[str, str], db_path: str) -> int:
         conn.close()
 
 
-def run_forever(webhook_urls: dict[str, str], db_path: str, interval: int, stop: threading.Event) -> None:
+def run_and_report(webhook_urls: dict[str, str], db_path: str, healthcheck_url: str | None) -> int:
+    """한 번 실행하고, 실패가 없을 때만 감시 서비스에 정상 신호를 보낸다."""
+    failed = run(webhook_urls, db_path)
+    if healthcheck_url and not failed:
+        monitor.ping(healthcheck_url)
+    return failed
+
+
+def run_forever(
+    webhook_urls: dict[str, str],
+    db_path: str,
+    healthcheck_url: str | None,
+    interval: int,
+    stop: threading.Event,
+) -> None:
     """stop이 설정될 때까지 interval초마다 실행한다. 예상하지 못한 오류가 나도 다음 주기에 다시 시도한다."""
     while not stop.is_set():
         try:
-            run(webhook_urls, db_path)
+            run_and_report(webhook_urls, db_path, healthcheck_url)
         except Exception:
             traceback.print_exc()
         stop.wait(interval)
@@ -71,14 +85,15 @@ def main() -> int:
 
     webhook_urls = {name: os.environ[name] for name in webhook_envs}
     db_path = os.environ["DB_PATH"]
+    healthcheck_url = os.environ.get("HEALTHCHECK_URL")
     if int(interval) > 0:
         # docker stop이 보내는 SIGTERM을 받으면 진행 중인 실행을 마치고 종료한다.
         stop = threading.Event()
         signal.signal(signal.SIGTERM, lambda signum, frame: stop.set())
-        run_forever(webhook_urls, db_path, int(interval), stop)
+        run_forever(webhook_urls, db_path, healthcheck_url, int(interval), stop)
         return 0
 
-    failed = run(webhook_urls, db_path)
+    failed = run_and_report(webhook_urls, db_path, healthcheck_url)
     return 1 if failed else 0
 
 
