@@ -31,14 +31,15 @@ def fake_post(monkeypatch, responses):
 
 
 def test_payload_blocks_mentions_and_links_to_entry():
-    payload = webhook.build_payload(ENTRY)
+    payload = webhook.build_payload(ENTRY, "학사공지")
 
     assert payload["allowed_mentions"] == {"parse": []}
     assert payload["embeds"][0]["url"] == ENTRY["link"]
+    assert payload["embeds"][0]["author"] == {"name": "학사공지"}
 
 
 def test_payload_truncates_long_title():
-    payload = webhook.build_payload({**ENTRY, "title": "가" * 300})
+    payload = webhook.build_payload({**ENTRY, "title": "가" * 300}, "학사공지")
 
     assert len(payload["embeds"][0]["title"]) == 256
 
@@ -48,7 +49,7 @@ def test_send_entry_waits_and_retries_on_rate_limit(monkeypatch):
     sleeps = []
     monkeypatch.setattr(webhook.time, "sleep", sleeps.append)
 
-    webhook.send_entry(WEBHOOK_URL, ENTRY)
+    webhook.send_entry(WEBHOOK_URL, ENTRY, "학사공지")
 
     assert len(calls) == 2
     assert sleeps == [2.0]
@@ -58,7 +59,7 @@ def test_send_entry_raises_on_http_error(monkeypatch):
     calls = fake_post(monkeypatch, [FakeResponse(404)])
 
     with pytest.raises(webhook.WebhookError, match="HTTP 404"):
-        webhook.send_entry(WEBHOOK_URL, ENTRY)
+        webhook.send_entry(WEBHOOK_URL, ENTRY, "학사공지")
     assert len(calls) == 1
 
 
@@ -69,5 +70,5 @@ def test_connection_error_does_not_leak_webhook_url(monkeypatch):
     monkeypatch.setattr(webhook.requests, "post", post)
 
     with pytest.raises(webhook.WebhookError) as error:
-        webhook.send_entry(WEBHOOK_URL, ENTRY)
+        webhook.send_entry(WEBHOOK_URL, ENTRY, "학사공지")
     assert "secret-token" not in str(error.value)
