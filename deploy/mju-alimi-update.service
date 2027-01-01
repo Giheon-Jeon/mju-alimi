@@ -1,0 +1,14 @@
+[Unit]
+Description=Update mju-alimi to the latest published image
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/ubuntu/mju-alimi
+Environment=HOME=/root
+# 이미지가 그대로면 up은 아무것도 하지 않는다.
+ExecStart=/usr/bin/docker compose pull --quiet
+ExecStart=/usr/bin/docker compose up -d --no-build
+ExecStart=/usr/bin/docker image prune -f

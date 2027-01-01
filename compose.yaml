@@ -1,7 +1,8 @@
 services:
   mju-alimi:
     build: .
-    image: mju-alimi
+    # 이전 버전으로 되돌리려면 .env에 IMAGE_TAG=<커밋 해시>를 넣는다.
+    image: ghcr.io/giheon-jeon/mju-alimi:${IMAGE_TAG:-latest}
     env_file: .env
     environment:
       INTERVAL_SECONDS: "600"

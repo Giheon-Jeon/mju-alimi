@@ -52,3 +52,19 @@ docker compose up -d --build
 | `docker compose down` | 중지 (전송 기록은 유지) |
 
 전송 기록은 `mju-alimi-data` 볼륨에 남습니다. 볼륨을 지우면 다음 실행이 첫 실행으로 처리되어 그때 피드에 있는 글은 전송되지 않습니다.
+
+## 자동 배포
+
+main에 푸시하면 GitHub Actions가 검사를 모두 통과한 코드로 이미지를 만들어 `ghcr.io/giheon-jeon/mju-alimi`에 올립니다. 서버는 systemd 타이머로 5분마다 새 이미지를 확인해 적용합니다. 서버가 가져가는 방식이라 배포용 포트를 열거나 SSH 키를 GitHub에 맡기지 않습니다.
+
+서버에서 한 번만 설치합니다. 저장소는 `/home/ubuntu/mju-alimi`에 있어야 합니다.
+
+```bash
+sudo cp deploy/mju-alimi-update.* /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now mju-alimi-update.timer
+```
+
+- `compose.yaml`이 바뀌면 서버에서 `git pull`을 해야 적용됩니다.
+- 이전 버전으로 되돌리려면 서버의 `.env`에 `IMAGE_TAG=<커밋 해시 전체>`를 추가합니다. 지우면 다시 최신 버전을 따라갑니다.
+- 봇을 멈춰 두려면 타이머부터 꺼야 합니다: `sudo systemctl stop mju-alimi-update.timer`
