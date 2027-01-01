@@ -15,4 +15,15 @@
 | 변수 | 설명 |
 | --- | --- |
 | `DISCORD_WEBHOOK_URL` | 알림을 보낼 디스코드 웹훅 URL |
-| `DB_PATH` | 전송 기록을 저장할 SQLite DB 경로 |
+| `DB_PATH` | 전송 기록을 저장할 SQLite DB 경로 (Docker 이미지 기본값: `/data/mju-alimi.db`) |
+
+## Docker로 실행
+
+한 번 실행할 때마다 새 글을 확인하고 종료합니다. 전송 기록은 `mju-alimi-data` 볼륨에 남습니다.
+
+```powershell
+docker build -t mju-alimi .
+docker run --rm -e DISCORD_WEBHOOK_URL -v mju-alimi-data:/data mju-alimi
+```
+
+`-e DISCORD_WEBHOOK_URL`은 현재 셸에 설정된 환경 변수 값을 컨테이너에 전달합니다. 볼륨을 지우면 다음 실행이 첫 실행으로 처리되어 그때 피드에 있는 글은 전송되지 않습니다.
