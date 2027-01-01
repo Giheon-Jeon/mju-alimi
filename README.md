@@ -1,5 +1,7 @@
 # mju-alimi
 
+[![CI](https://github.com/Giheon-Jeon/mju-alimi/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Giheon-Jeon/mju-alimi/actions/workflows/ci.yml)
+
 명지대학교 학사·생활관 공지 RSS를 구독해 새 글을 디스코드 웹훅으로 전송하는 개인 프로젝트입니다.
 
 > 이 프로젝트는 명지대학교의 공식 서비스가 아니며, 학교와 무관한 개인이 만든 비공식 알림 도구입니다.
