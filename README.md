@@ -27,14 +27,21 @@
 | `DISCORD_WEBHOOK_URL` | 학사 채널의 디스코드 웹훅 URL |
 | `DISCORD_WEBHOOK_URL_DORM` | 기숙사 채널의 디스코드 웹훅 URL |
 | `DB_PATH` | 전송 기록을 저장할 SQLite DB 경로 (Docker 이미지 기본값: `/data/mju-alimi.db`) |
+| `INTERVAL_SECONDS` | 실행 간격(초). 없거나 `0`이면 한 번만 실행하고 종료 (Compose 설정값: `600`) |
 
 ## Docker로 실행
 
-한 번 실행할 때마다 새 글을 확인하고 종료합니다. 전송 기록은 `mju-alimi-data` 볼륨에 남습니다.
+`.env.example`을 `.env`로 복사해 웹훅 URL을 채운 뒤 실행합니다. 10분마다 새 글을 확인하며, Docker가 다시 시작되면 자동으로 함께 시작합니다.
 
 ```powershell
-docker build -t mju-alimi .
-docker run --rm -e DISCORD_WEBHOOK_URL -e DISCORD_WEBHOOK_URL_DORM -v mju-alimi-data:/data mju-alimi
+Copy-Item .env.example .env
+notepad .env
+docker compose up -d --build
 ```
 
-`-e 이름`은 현재 셸에 설정된 환경 변수 값을 컨테이너에 전달합니다. 볼륨을 지우면 다음 실행이 첫 실행으로 처리되어 그때 피드에 있는 글은 전송되지 않습니다.
+| 명령 | 설명 |
+| --- | --- |
+| `docker compose logs -f -t` | 로그 보기 |
+| `docker compose down` | 중지 (전송 기록은 유지) |
+
+전송 기록은 `mju-alimi-data` 볼륨에 남습니다. 볼륨을 지우면 다음 실행이 첫 실행으로 처리되어 그때 피드에 있는 글은 전송되지 않습니다.
