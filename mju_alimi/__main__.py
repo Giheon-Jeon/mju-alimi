@@ -18,6 +18,10 @@ def process_feed(conn: sqlite3.Connection, feed: Feed, webhook_url: str) -> int:
     except requests.RequestException as error:
         print(f"[{feed.name}] 수집 실패: {error}", file=sys.stderr)
         return 1
+    if not entries:
+        # 게시판 주소가 바뀌면 오류 없이 빈 피드가 올 수 있다.
+        print(f"[{feed.name}] 수집 실패: 피드에 글이 없습니다.", file=sys.stderr)
+        return 1
 
     if store.is_first_run(conn, feed.key):
         store.mark_all_as_seen(conn, feed.key, entries)

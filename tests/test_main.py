@@ -143,3 +143,12 @@ def test_ping_is_sent_only_after_successful_run(monkeypatch, failed, url, expect
 
     assert app.run_and_report({}, "test.db", url) == failed
     assert pings == expected
+
+
+def test_empty_feed_counts_as_failure(env):
+    env.run()
+    env.feeds[ACADEMIC.url] = []
+    env.feeds[DORM.url].insert(0, make_entry("d2"))
+
+    assert env.run() == 1
+    assert env.sent == [("hook-d", "d2")]
