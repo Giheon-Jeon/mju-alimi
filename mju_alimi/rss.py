@@ -12,7 +12,10 @@ def fetch_entries(feed_url: str, timeout: int = 10) -> list[dict]:
 
     entries = []
     for entry in parsed.entries:
-        link = urljoin(feed_url, entry.get("link", ""))
+        if not entry.get("link"):
+            # 글이 없거나 RSS를 지원하지 않는 게시판은 링크 없는 안내 문구를 항목으로 보낸다.
+            continue
+        link = urljoin(feed_url, entry["link"])
         entries.append(
             {
                 "guid": entry.get("id") or entry.get("guid") or link,

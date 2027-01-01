@@ -71,3 +71,15 @@ def test_fetch_entries_raises_on_http_error(monkeypatch):
 
     with pytest.raises(requests.HTTPError):
         rss.fetch_entries(FEED_URL)
+
+
+@pytest.mark.parametrize("message", ["No exist data in target board.", "This board unsupportable RSS function."])
+def test_fetch_entries_ignores_placeholder_without_link(monkeypatch, message):
+    xml = f"""<rss version="2.0"><channel><item>
+<title><![CDATA[{message}]]></title>
+<link><![CDATA[]]></link>
+<pubDate><![CDATA[]]></pubDate>
+</item></channel></rss>""".encode("utf-8")
+    monkeypatch.setattr(rss.requests, "get", lambda url, timeout: FakeResponse(xml))
+
+    assert rss.fetch_entries(FEED_URL) == []
