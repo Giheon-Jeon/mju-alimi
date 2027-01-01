@@ -6,6 +6,7 @@ class Feed(NamedTuple):
     name: str
     url: str
     webhook_env: str
+    exclude_title: str | None = None  # 이 정규식에 맞는 제목의 글은 전송하지 않는다.
 
 
 FEEDS = [
@@ -26,5 +27,8 @@ FEEDS = [
         name="생활관 공지",
         url="https://dorm.mju.ac.kr/bbs/dorm/929/rssList.do?row=50",
         webhook_env="DISCORD_WEBHOOK_URL_DORM",
+        # 인문캠퍼스 전용 글만 뺀다. [공통], [인문/자연]과 말머리가 없는 글은 받는다.
+        # 실제 제목에 "[인문 ]"이나 맨 앞 BOM 문자가 섞여 있어 함께 처리한다.
+        exclude_title=r"^[\s\ufeff]*\[\s*인문\s*\]",
     ),
 ]
