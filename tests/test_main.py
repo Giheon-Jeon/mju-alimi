@@ -127,6 +127,19 @@ def test_run_forever_survives_errors_until_stopped(monkeypatch):
 
     monkeypatch.setattr(app, "run", run)
 
-    app.run_forever({}, "test.db", 0, stop)
+    app.run_forever({}, "test.db", None, 0, stop)
 
     assert len(runs) == 2
+
+
+@pytest.mark.parametrize(
+    ("failed", "url", "expected"),
+    [(0, "https://hc.example/x", ["https://hc.example/x"]), (1, "https://hc.example/x", []), (0, None, [])],
+)
+def test_ping_is_sent_only_after_successful_run(monkeypatch, failed, url, expected):
+    pings = []
+    monkeypatch.setattr(app, "run", lambda webhook_urls, db_path: failed)
+    monkeypatch.setattr(app.monitor, "ping", pings.append)
+
+    assert app.run_and_report({}, "test.db", url) == failed
+    assert pings == expected

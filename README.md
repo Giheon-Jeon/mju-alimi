@@ -26,8 +26,13 @@
 | --- | --- |
 | `DISCORD_WEBHOOK_URL` | 학사 채널의 디스코드 웹훅 URL |
 | `DISCORD_WEBHOOK_URL_DORM` | 기숙사 채널의 디스코드 웹훅 URL |
+| `HEALTHCHECK_URL` | (선택) 정상 신호를 보낼 [Healthchecks.io](https://healthchecks.io) ping URL |
 | `DB_PATH` | 전송 기록을 저장할 SQLite DB 경로 (Docker 이미지 기본값: `/data/mju-alimi.db`) |
 | `INTERVAL_SECONDS` | 실행 간격(초). 없거나 `0`이면 한 번만 실행하고 종료 (Compose 설정값: `600`) |
+
+## 모니터링
+
+`HEALTHCHECK_URL`을 설정하면 모든 피드를 실패 없이 처리할 때마다 정상 신호를 보냅니다. 서버나 봇이 멈추거나 수집·전송이 계속 실패하면 신호가 끊기고, Healthchecks.io가 이를 감지해 알립니다.
 
 ## Docker로 실행
 
