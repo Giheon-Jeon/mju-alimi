@@ -1,3 +1,4 @@
+import re
 import threading
 
 import pytest
@@ -152,3 +153,40 @@ def test_empty_feed_counts_as_failure(env):
 
     assert env.run() == 1
     assert env.sent == [("hook-d", "d2")]
+
+
+def test_excluded_entries_are_recorded_but_not_sent(env, monkeypatch):
+    filtered = DORM._replace(exclude_title=r"^\[인문\]")
+    monkeypatch.setattr(app, "FEEDS", [filtered])
+    env.run()
+    env.feeds[DORM.url] = [
+        {**make_entry("d3"), "title": "[자연] 공지"},
+        {**make_entry("d2"), "title": "[인문] 공지"},
+        make_entry("d1"),
+    ]
+
+    assert env.run() == 0
+    assert env.sent == [("hook-d", "d3")]
+
+    monkeypatch.setattr(app, "FEEDS", [DORM])
+    env.run()
+    assert env.sent == []
+
+
+@pytest.mark.parametrize(
+    ("title", "excluded"),
+    [
+        ("[인문] 소방 시설 점검 안내", True),
+        ("[인문 ] 2026년 승강기 정밀 검사 안내", True),
+        ("\ufeff[인문] 2026년 2학기 모집 안내", True),
+        ("[자연] 27년 1월 일정 안내", False),
+        ("[자연} 플리마켓 안내", False),
+        ("[공통] 벌레 물림 주의 안내", False),
+        ("[인문/자연] 설연휴 점호 실시", False),
+        ("2023-1학기 중간고사 간식행사", False),
+    ],
+)
+def test_dorm_filter_excludes_only_humanities_campus(title, excluded):
+    dorm = next(feed for feed in FEEDS if feed.key == "dorm")
+
+    assert bool(re.search(dorm.exclude_title, title)) is excluded

@@ -1,4 +1,5 @@
 import os
+import re
 import signal
 import sqlite3
 import sys
@@ -28,8 +29,15 @@ def process_feed(conn: sqlite3.Connection, feed: Feed, webhook_url: str) -> int:
         print(f"[{feed.name}] 첫 실행: {len(entries)}건을 기록만 하고 전송하지 않았습니다.")
         return 0
 
+    new_entries = store.filter_new_entries(conn, entries)
+    if feed.exclude_title:
+        excluded = [entry for entry in new_entries if re.search(feed.exclude_title, entry["title"])]
+        # 나중에 필터를 풀어도 지난 글이 한꺼번에 전송되지 않도록 기록해 둔다.
+        store.mark_all_as_seen(conn, feed.key, excluded)
+        new_entries = [entry for entry in new_entries if entry not in excluded]
+
     sent = failed = 0
-    for entry in store.filter_new_entries(conn, entries):
+    for entry in new_entries:
         try:
             webhook.send_entry(webhook_url, entry, feed.name)
         except webhook.WebhookError as error:
