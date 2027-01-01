@@ -9,6 +9,7 @@ from mju_alimi.feeds import FEEDS, Feed
 
 ACADEMIC = Feed("academic", "학사공지", "https://example.com/academic", "HOOK_ACADEMIC")
 DORM = Feed("dorm", "생활관 공지", "https://example.com/dorm", "HOOK_DORM")
+REQUIRED_ENVS = [*{feed.webhook_env for feed in FEEDS}, "DB_PATH"]
 
 
 def make_entry(guid):
@@ -100,15 +101,16 @@ def test_feed_keys_are_unique():
 
 
 def test_main_requires_environment_variables(monkeypatch, capsys):
-    for name in ("DISCORD_WEBHOOK_URL", "DISCORD_WEBHOOK_URL_DORM", "DB_PATH"):
+    for name in REQUIRED_ENVS:
         monkeypatch.delenv(name, raising=False)
 
     assert app.main() == 2
-    assert "DISCORD_WEBHOOK_URL, DISCORD_WEBHOOK_URL_DORM, DB_PATH" in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert all(name in err for name in REQUIRED_ENVS)
 
 
 def test_main_rejects_invalid_interval(monkeypatch, capsys):
-    for name in ("DISCORD_WEBHOOK_URL", "DISCORD_WEBHOOK_URL_DORM", "DB_PATH"):
+    for name in REQUIRED_ENVS:
         monkeypatch.setenv(name, "x")
     monkeypatch.setenv("INTERVAL_SECONDS", "10m")
 

@@ -24,7 +24,7 @@
   <a href="#실행-방법">실행 방법</a>
 </p>
 
-명지대학교 공지 게시판 세 곳을 10분마다 확인해 새 글만 디스코드 채널로 보냅니다.
+명지대학교 공지 게시판 다섯 곳을 10분마다 확인해 새 글만 디스코드 채널로 보냅니다.
 직접 쓰려고 만들었고, 클라우드 VM에서 상시 운영하면서 배포와 모니터링까지 자동화했습니다.
 
 > [!NOTE]
@@ -34,6 +34,8 @@
 | --- | --- | --- |
 | [학사공지](https://www.mju.ac.kr/mjukr/257/subview.do) | `#공지-학사` | |
 | [학사안내문](https://www.mju.ac.kr/mjukr/12029/subview.do) | `#공지-학사` | |
+| [장학공지](https://www.mju.ac.kr/mjukr/259/subview.do) | `#공지-장학` | |
+| [일반공지](https://www.mju.ac.kr/mjukr/255/subview.do) | `#공지-일반` | |
 | [생활관 공지](https://dorm.mju.ac.kr/dorm/6729/subview.do) | `#공지-기숙사` | 인문캠퍼스 전용 글 제외 |
 
 ## 디스코드 서버
@@ -44,6 +46,8 @@
 | | `채널-소개` | 채널별 안내 | 읽기 |
 | | `유용한-링크` | 자주 쓰는 학교 사이트 모음 | 읽기 |
 | 📢 **공지** | `공지-학사` | 학사공지, 학사안내문 자동 알림 | 읽기 |
+| | `공지-장학` | 장학공지 자동 알림 | 읽기 |
+| | `공지-일반` | 일반공지 자동 알림 (진로, 모집 등) | 읽기 |
 | | `공지-기숙사` | 생활관 공지 자동 알림 | 읽기 |
 | 💬 **대화** | `자유채팅방` | 자유로운 대화 | 쓰기 |
 | | `정보-공유` | 공모전, 대외활동, 자료 공유 | 쓰기 |
@@ -139,6 +143,8 @@ docker compose logs -f
 | --- | :---: | --- |
 | `DISCORD_WEBHOOK_URL` | O | 학사 채널 웹훅 URL |
 | `DISCORD_WEBHOOK_URL_DORM` | O | 기숙사 채널 웹훅 URL |
+| `DISCORD_WEBHOOK_URL_SCHOLARSHIP` | O | 장학 채널 웹훅 URL |
+| `DISCORD_WEBHOOK_URL_GENERAL` | O | 일반공지 채널 웹훅 URL |
 | `HEALTHCHECK_URL` | | Healthchecks.io ping URL |
 | `DB_PATH` | O | SQLite 경로. 이미지 기본값 `/data/mju-alimi.db` |
 | `INTERVAL_SECONDS` | | 실행 간격(초). 없으면 한 번만 실행. Compose 설정값 `600` |

@@ -23,6 +23,18 @@ FEEDS = [
         webhook_env="DISCORD_WEBHOOK_URL",
     ),
     Feed(
+        key="scholarship",
+        name="장학공지",
+        url="https://www.mju.ac.kr/bbs/mjukr/145/rssList.do?row=50",
+        webhook_env="DISCORD_WEBHOOK_URL_SCHOLARSHIP",
+    ),
+    Feed(
+        key="general",
+        name="일반공지",
+        url="https://www.mju.ac.kr/bbs/mjukr/141/rssList.do?row=50",
+        webhook_env="DISCORD_WEBHOOK_URL_GENERAL",
+    ),
+    Feed(
         key="dorm",
         name="생활관 공지",
         url="https://dorm.mju.ac.kr/bbs/dorm/929/rssList.do?row=50",
