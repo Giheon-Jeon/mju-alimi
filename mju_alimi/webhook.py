@@ -10,8 +10,9 @@ class WebhookError(Exception):
     """웹훅 전송 실패. 로그에 남을 수 있으므로 메시지에 웹훅 URL을 넣지 않는다."""
 
 
-def build_payload(entry: dict) -> dict:
+def build_payload(entry: dict, feed_name: str) -> dict:
     embed = {
+        "author": {"name": feed_name},
         "title": entry["title"][:EMBED_TITLE_LIMIT] or "(제목 없음)",
         "url": entry["link"],
     }
@@ -20,9 +21,9 @@ def build_payload(entry: dict) -> dict:
     return {"embeds": [embed], "allowed_mentions": {"parse": []}}
 
 
-def send_entry(webhook_url: str, entry: dict, timeout: int = 10) -> None:
+def send_entry(webhook_url: str, entry: dict, feed_name: str, timeout: int = 10) -> None:
     """글 하나를 전송한다. 429 응답이면 안내된 시간만큼 기다렸다가 다시 시도한다."""
-    payload = build_payload(entry)
+    payload = build_payload(entry, feed_name)
     for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
             response = requests.post(webhook_url, json=payload, timeout=timeout)
