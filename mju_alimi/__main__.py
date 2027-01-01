@@ -1,6 +1,9 @@
 import os
+import signal
 import sqlite3
 import sys
+import threading
+import traceback
 
 import requests
 
@@ -44,13 +47,38 @@ def run(webhook_urls: dict[str, str], db_path: str) -> int:
         conn.close()
 
 
+def run_forever(webhook_urls: dict[str, str], db_path: str, interval: int, stop: threading.Event) -> None:
+    """stop이 설정될 때까지 interval초마다 실행한다. 예상하지 못한 오류가 나도 다음 주기에 다시 시도한다."""
+    while not stop.is_set():
+        try:
+            run(webhook_urls, db_path)
+        except Exception:
+            traceback.print_exc()
+        stop.wait(interval)
+
+
 def main() -> int:
     webhook_envs = list(dict.fromkeys(feed.webhook_env for feed in FEEDS))
     missing = [name for name in [*webhook_envs, "DB_PATH"] if not os.environ.get(name)]
     if missing:
         print(f"환경 변수가 필요합니다: {', '.join(missing)}", file=sys.stderr)
         return 2
-    failed = run({name: os.environ[name] for name in webhook_envs}, os.environ["DB_PATH"])
+
+    interval = os.environ.get("INTERVAL_SECONDS", "0")
+    if not interval.isdecimal():
+        print("INTERVAL_SECONDS는 0 이상의 정수여야 합니다.", file=sys.stderr)
+        return 2
+
+    webhook_urls = {name: os.environ[name] for name in webhook_envs}
+    db_path = os.environ["DB_PATH"]
+    if int(interval) > 0:
+        # docker stop이 보내는 SIGTERM을 받으면 진행 중인 실행을 마치고 종료한다.
+        stop = threading.Event()
+        signal.signal(signal.SIGTERM, lambda signum, frame: stop.set())
+        run_forever(webhook_urls, db_path, int(interval), stop)
+        return 0
+
+    failed = run(webhook_urls, db_path)
     return 1 if failed else 0
 
 

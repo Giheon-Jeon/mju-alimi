@@ -1,3 +1,5 @@
+import threading
+
 import pytest
 import requests
 
@@ -102,3 +104,29 @@ def test_main_requires_environment_variables(monkeypatch, capsys):
 
     assert app.main() == 2
     assert "DISCORD_WEBHOOK_URL, DISCORD_WEBHOOK_URL_DORM, DB_PATH" in capsys.readouterr().err
+
+
+def test_main_rejects_invalid_interval(monkeypatch, capsys):
+    for name in ("DISCORD_WEBHOOK_URL", "DISCORD_WEBHOOK_URL_DORM", "DB_PATH"):
+        monkeypatch.setenv(name, "x")
+    monkeypatch.setenv("INTERVAL_SECONDS", "10m")
+
+    assert app.main() == 2
+    assert "INTERVAL_SECONDS" in capsys.readouterr().err
+
+
+def test_run_forever_survives_errors_until_stopped(monkeypatch):
+    stop = threading.Event()
+    runs = []
+
+    def run(webhook_urls, db_path):
+        runs.append(db_path)
+        if len(runs) == 1:
+            raise RuntimeError("boom")
+        stop.set()
+
+    monkeypatch.setattr(app, "run", run)
+
+    app.run_forever({}, "test.db", 0, stop)
+
+    assert len(runs) == 2
