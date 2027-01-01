@@ -1,6 +1,12 @@
 <img src="docs/images/banner.svg" alt="mju-alimi: 학교 공지를 놓치지 않도록, 새 글만 디스코드로" width="100%">
 
 <p align="center">
+  <a href="https://discord.gg/pUm9E6mmsc"><img src="https://img.shields.io/badge/%EB%94%94%EC%8A%A4%EC%BD%94%EB%93%9C%EC%97%90%EC%84%9C%20%EA%B3%B5%EC%A7%80%20%EB%B0%9B%EA%B8%B0-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="디스코드에서 공지 받기" height="40"></a>
+  <br>
+  <sub>버튼을 눌러 서버에 참여하면 새 공지를 바로 받아볼 수 있습니다.</sub>
+</p>
+
+<p align="center">
   <a href="https://github.com/Giheon-Jeon/mju-alimi/actions/workflows/ci.yml"><img src="https://github.com/Giheon-Jeon/mju-alimi/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <img src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12">
   <img src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white" alt="Docker Compose">
