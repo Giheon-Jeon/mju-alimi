@@ -52,3 +52,32 @@ jobs:
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE"
           image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed
           --exit-code 1 --no-progress mju-alimi
+
+  # 모든 검사를 통과한 main만 이미지로 배포한다. VM이 이 이미지를 주기적으로 받아 간다.
+  publish:
+    needs: [test, gitleaks, trivy]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency: publish
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/giheon-jeon/mju-alimi
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: >
+          docker build -t "$IMAGE:latest" -t "$IMAGE:$GITHUB_SHA"
+          --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY"
+          --label "org.opencontainers.image.revision=$GITHUB_SHA" .
+      - name: Push
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$GITHUB_SHA"
+          docker push "$IMAGE:latest"
