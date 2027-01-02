@@ -9,7 +9,7 @@ from mju_alimi.feeds import FEEDS, Feed
 
 ACADEMIC = Feed("academic", "학사공지", "https://example.com/academic", "HOOK_ACADEMIC")
 DORM = Feed("dorm", "생활관 공지", "https://example.com/dorm", "HOOK_DORM")
-REQUIRED_ENVS = [*{feed.webhook_env for feed in FEEDS}, "DB_PATH"]
+REQUIRED_ENVS = [*{feed.webhook_env for feed in FEEDS}, app.meals.WEBHOOK_ENV, "DB_PATH"]
 
 
 def make_entry(guid):
@@ -37,7 +37,9 @@ class Env:
 
     def run(self):
         self.sent = []
-        return app.run({"HOOK_ACADEMIC": "hook-a", "HOOK_DORM": "hook-d"}, self.db_path)
+        return app.run(
+            {"HOOK_ACADEMIC": "hook-a", "HOOK_DORM": "hook-d", app.meals.WEBHOOK_ENV: "hook-m"}, self.db_path
+        )
 
 
 @pytest.fixture
@@ -46,6 +48,7 @@ def env(monkeypatch, tmp_path):
     monkeypatch.setattr(app, "FEEDS", [ACADEMIC, DORM])
     monkeypatch.setattr(app.rss, "fetch_entries", state.fetch_entries)
     monkeypatch.setattr(app.webhook, "send_entry", state.send_entry)
+    monkeypatch.setattr(app.meals, "process", lambda conn, url, now: 0)
     return state
 
 

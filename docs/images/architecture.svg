@@ -8,14 +8,15 @@
   <rect x="350" y="44" width="390" height="330" rx="14" fill="#eaf0fa" stroke="#8ba6d3" stroke-width="1.500" stroke-dasharray="6 4"/>
   <text x="370" y="74" font-size="16" font-weight="700" fill="#1f3d73">Oracle Cloud VM</text>
   <text x="720" y="74" font-size="12.500" fill="#54627a" text-anchor="end">인바운드는 관리자 IP의 SSH만 허용</text>
-  <rect x="40" y="94" width="210" height="195" rx="10" fill="#ffffff" stroke="#c9d3e3" stroke-width="1.500"/>
-  <text x="56" y="123" font-size="16" font-weight="700" fill="#16243d">명지대학교 RSS</text>
+  <rect x="40" y="94" width="210" height="216" rx="10" fill="#ffffff" stroke="#c9d3e3" stroke-width="1.500"/>
+  <text x="56" y="123" font-size="16" font-weight="700" fill="#16243d">명지대학교 홈페이지</text>
   <text x="56" y="146" font-size="13" fill="#54627a">학사공지</text>
   <text x="56" y="167" font-size="13" fill="#54627a">학사안내문</text>
   <text x="56" y="188" font-size="13" fill="#54627a">장학공지</text>
   <text x="56" y="209" font-size="13" fill="#54627a">일반공지</text>
   <text x="56" y="230" font-size="13" fill="#54627a">학생활동공지</text>
   <text x="56" y="251" font-size="13" fill="#54627a">생활관 공지</text>
+  <text x="56" y="272" font-size="13" fill="#54627a">학식 식단표</text>
   <rect x="370" y="94" width="350" height="104" rx="10" fill="#ffffff" stroke="#2f6fde" stroke-width="1.500"/>
   <text x="386" y="123" font-size="16" font-weight="700" fill="#16243d">봇 컨테이너</text>
   <text x="386" y="146" font-size="13" fill="#54627a">10분마다 수집 → 새 글 선별 → 전송</text>
@@ -26,14 +27,15 @@
   <rect x="560" y="270" width="160" height="84" rx="10" fill="#ffffff" stroke="#c8620e" stroke-width="1.500"/>
   <text x="576" y="299" font-size="16" font-weight="700" fill="#16243d">systemd 타이머</text>
   <text x="576" y="322" font-size="13" fill="#54627a">새 이미지로 교체</text>
-  <rect x="840" y="94" width="220" height="290" rx="10" fill="#ffffff" stroke="#c9d3e3" stroke-width="1.500"/>
+  <rect x="840" y="94" width="220" height="328" rx="10" fill="#ffffff" stroke="#c9d3e3" stroke-width="1.500"/>
   <text x="856" y="123" font-size="16" font-weight="700" fill="#16243d">Discord</text>
   <rect x="856" y="136" width="188" height="34" rx="6" fill="#f1f4fa"/><text x="870" y="158" font-size="14" font-weight="600" fill="#2f6fde"># 공지-학사</text>
   <rect x="856" y="174" width="188" height="34" rx="6" fill="#f1f4fa"/><text x="870" y="196" font-size="14" font-weight="600" fill="#2f6fde"># 공지-장학</text>
   <rect x="856" y="212" width="188" height="34" rx="6" fill="#f1f4fa"/><text x="870" y="234" font-size="14" font-weight="600" fill="#2f6fde"># 공지-일반</text>
   <rect x="856" y="250" width="188" height="34" rx="6" fill="#f1f4fa"/><text x="870" y="272" font-size="14" font-weight="600" fill="#2f6fde"># 공지-학생활동</text>
   <rect x="856" y="288" width="188" height="34" rx="6" fill="#f1f4fa"/><text x="870" y="310" font-size="14" font-weight="600" fill="#2f6fde"># 공지-기숙사</text>
-  <rect x="856" y="336" width="188" height="34" rx="6" fill="#f1f4fa"/><text x="870" y="358" font-size="14" font-weight="600" fill="#1a8a5a"># 봇-상태</text>
+  <rect x="856" y="326" width="188" height="34" rx="6" fill="#f1f4fa"/><text x="870" y="348" font-size="14" font-weight="600" fill="#2f6fde"># 오늘의-학식</text>
+  <rect x="856" y="374" width="188" height="34" rx="6" fill="#f1f4fa"/><text x="870" y="396" font-size="14" font-weight="600" fill="#1a8a5a"># 봇-상태</text>
   <rect x="840" y="464" width="220" height="84" rx="10" fill="#ffffff" stroke="#1a8a5a" stroke-width="1.500"/>
   <text x="856" y="493" font-size="16" font-weight="700" fill="#16243d">Healthchecks.io</text>
   <text x="856" y="516" font-size="13" fill="#54627a">신호가 끊기면 장애로 판단</text>
@@ -55,9 +57,9 @@
   <path d="M640 270V204" fill="none" stroke="#c8620e" stroke-width="2.500"  marker-end="url(#o)"/>
   <text x="652" y="236" font-size="12.500" font-weight="600" fill="#c8620e" text-anchor="start">재시작</text>
   <path d="M720 178H780V506H834" fill="none" stroke="#1a8a5a" stroke-width="2.500"  marker-end="url(#g)"/>
-  <text x="790" y="410" font-size="12.500" font-weight="600" fill="#1a8a5a" text-anchor="start">정상 신호</text>
-  <path d="M1030 464V390" fill="none" stroke="#1a8a5a" stroke-width="2.500"  marker-end="url(#g)"/>
-  <text x="1020" y="430" font-size="12.500" font-weight="600" fill="#1a8a5a" text-anchor="end">장애 알림</text>
+  <text x="790" y="449" font-size="12.500" font-weight="600" fill="#1a8a5a" text-anchor="start">정상 신호</text>
+  <path d="M1030 464V428" fill="none" stroke="#1a8a5a" stroke-width="2.500"  marker-end="url(#g)"/>
+  <text x="1020" y="449" font-size="12.500" font-weight="600" fill="#1a8a5a" text-anchor="end">장애 알림</text>
   <path d="M210 506H274" fill="none" stroke="#c8620e" stroke-width="2.500"  marker-end="url(#o)"/>
   <path d="M530 506H554" fill="none" stroke="#c8620e" stroke-width="2.500"  marker-end="url(#o)"/>
   <path d="M640 464V360" fill="none" stroke="#c8620e" stroke-width="2.500"  marker-end="url(#o)"/>
