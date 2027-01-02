@@ -36,6 +36,10 @@ def filter_new_entries(conn: sqlite3.Connection, entries: list[dict]) -> list[di
     return list(reversed(new_entries))
 
 
+def is_sent(conn: sqlite3.Connection, guid: str) -> bool:
+    return conn.execute("SELECT 1 FROM sent_entries WHERE guid = ?", (guid,)).fetchone() is not None
+
+
 def mark_as_sent(conn: sqlite3.Connection, feed: str, entry: dict) -> None:
     mark_all_as_seen(conn, feed, [entry])
 

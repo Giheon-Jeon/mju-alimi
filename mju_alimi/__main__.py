@@ -5,10 +5,11 @@ import sqlite3
 import sys
 import threading
 import traceback
+from datetime import datetime
 
 import requests
 
-from mju_alimi import monitor, rss, store, webhook
+from mju_alimi import meals, monitor, rss, store, webhook
 from mju_alimi.feeds import FEEDS, Feed
 
 
@@ -51,10 +52,11 @@ def process_feed(conn: sqlite3.Connection, feed: Feed, webhook_url: str) -> int:
 
 
 def run(webhook_urls: dict[str, str], db_path: str) -> int:
-    """모든 피드를 처리하고 실패 수의 합을 반환한다. 한 피드가 실패해도 나머지는 계속한다."""
+    """모든 피드와 학식을 처리하고 실패 수의 합을 반환한다. 한 피드가 실패해도 나머지는 계속한다."""
     conn = store.init_db(db_path)
     try:
-        return sum(process_feed(conn, feed, webhook_urls[feed.webhook_env]) for feed in FEEDS)
+        failed = sum(process_feed(conn, feed, webhook_urls[feed.webhook_env]) for feed in FEEDS)
+        return failed + meals.process(conn, webhook_urls[meals.WEBHOOK_ENV], datetime.now(meals.KST))
     finally:
         conn.close()
 
@@ -84,7 +86,7 @@ def run_forever(
 
 
 def main() -> int:
-    webhook_envs = list(dict.fromkeys(feed.webhook_env for feed in FEEDS))
+    webhook_envs = list(dict.fromkeys([*(feed.webhook_env for feed in FEEDS), meals.WEBHOOK_ENV]))
     missing = [name for name in [*webhook_envs, "DB_PATH"] if not os.environ.get(name)]
     if missing:
         print(f"환경 변수가 필요합니다: {', '.join(missing)}", file=sys.stderr)
